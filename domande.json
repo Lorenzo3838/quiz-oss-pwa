@@ -1,0 +1,62 @@
+[
+  {
+    "id": "igiene-001",
+    "categoria": "Igiene",
+    "domanda": "Qual è il corretto ordine del lavaggio delle mani secondo le buone pratiche?",
+    "opzioni": [
+      "Bagnare, insaponare, strofinare 40–60s, risciacquare, asciugare",
+      "Insaponare, bagnare, strofinare 10s, asciugare, risciacquare",
+      "Bagnare, strofinare 20s, insaponare, risciacquare, asciugare"
+    ],
+    "corretta": 0,
+    "spiegazione": "Si bagnano le mani, si applica sapone, si strofina per 40–60 secondi, si risciacqua e si asciuga."
+  },
+  {
+    "id": "sic-001",
+    "categoria": "Sicurezza",
+    "domanda": "In caso di sospetto incendio da apparecchiatura elettrica, qual è la prima azione corretta?",
+    "opzioni": [
+      "Spegnere l'alimentazione elettrica se possibile in sicurezza",
+      "Gettare acqua per raffreddare subito",
+      "Aprire finestre per far entrare aria"
+    ],
+    "corretta": 0,
+    "spiegazione": "Per incendi elettrici si interrompe l'alimentazione. L'acqua è pericolosa e l'ossigeno alimenta le fiamme."
+  },
+  {
+    "id": "lega-001",
+    "categoria": "Legislazione",
+    "domanda": "L’OSS opera:",
+    "opzioni": [
+      "In autonomia assoluta su diagnosi e terapia",
+      "In collaborazione con l’équipe e su indicazione dell’infermiere",
+      "Solo in presenza del medico"
+    ],
+    "corretta": 1,
+    "spiegazione": "L’OSS collabora con l’équipe e lavora su indicazione e pianificazione infermieristica."
+  },
+  {
+    "id": "igiene-002",
+    "categoria": "Igiene",
+    "domanda": "Qual è la durata minima consigliata per la frizione delle mani con soluzione idroalcolica?",
+    "opzioni": [
+      "Almeno 10 secondi",
+      "Almeno 20–30 secondi",
+      "Almeno 90 secondi"
+    ],
+    "corretta": 1,
+    "spiegazione": "La frizione alcolica efficace richiede in genere 20–30 secondi finché le mani non risultano asciutte."
+  },
+  {
+    "id": "primo-001",
+    "categoria": "Primo soccorso",
+    "domanda": "In caso di sospetta frattura, qual è la condotta corretta?",
+    "opzioni": [
+      "Mobilizzare l’arto per valutare il dolore",
+      "Immobilizzare l’arto e allertare i soccorsi",
+      "Applicare calore immediatamente"
+    ],
+    "corretta": 1,
+    "spiegazione": "Si evita di muovere l’arto, lo si immobilizza e si contattano i soccorsi; il calore è sconsigliato."
+  }
+]

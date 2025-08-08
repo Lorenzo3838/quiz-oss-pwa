@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f14">
+  <title>Quiz OSS • 400 ore</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="appbar">
+  <h1>Quiz OSS</h1>
+  <nav>
+    <button id="btn-home" aria-label="Home">🏠</button>
+    <button id="btn-import" aria-label="Importa domande">⬆️</button>
+    <button id="btn-export" aria-label="Esporta domande">⬇️</button>
+    <button id="btn-stats" aria-label="Statistiche">📊</button>
+  </nav>
+</header>
+
+<main id="view-container">
+  <!-- Home View -->
+  <section id="view-home" class="view active">
+    <div class="card">
+      <h2>Impostazioni</h2>
+      <div class="row">
+        <label for="select-mode">Modalità</label>
+        <select id="select-mode">
+          <option value="allenamento">Allenamento (spiegazioni immediate)</option>
+          <option value="esame">Esame (riepilogo a fine test)</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="select-category">Categoria</label>
+        <select id="select-category">
+          <option value="tutte">Tutte</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="input-num">Numero domande</label>
+        <input id="input-num" type="number" min="5" max="200" value="20">
+      </div>
+
+      <div class="row">
+        <label for="input-mins">Timer (minuti)</label>
+        <input id="input-mins" type="number" min="0" max="240" value="20">
+        <small>0 = senza timer</small>
+      </div>
+
+      <div class="actions">
+        <button id="btn-start">Inizia quiz ▶︎</button>
+        <button id="btn-install" class="secondary hidden">Aggiungi a Home</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Come funziona</h2>
+      <ul>
+        <li>Modalità <strong>Allenamento</strong>: vedi subito se è giusto/sbagliato e la spiegazione.</li>
+        <li>Modalità <strong>Esame</strong>: niente feedback durante il test; riepilogo con punteggio e spiegazioni alla fine.</li>
+        <li>Puoi <strong>importare/esportare</strong> il tuo file <code>domande.json</code>.</li>
+        <li>Funziona <strong>offline</strong> dopo il primo caricamento (PWA).</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Quiz View -->
+  <section id="view-quiz" class="view">
+    <div class="hud">
+      <div>Domanda <span id="hud-index">1</span>/<span id="hud-total">20</span></div>
+      <div>Corretta: <span id="hud-correct">0</span></div>
+      <div id="hud-timer" class="timer">--:--</div>
+    </div>
+    <div class="card">
+      <h2 id="q-text">Testo domanda…</h2>
+      <div id="q-options" class="options"></div>
+      <div id="q-explain" class="explain hidden"></div>
+      <div class="actions">
+        <button id="btn-next" disabled>Avanti ➜</button>
+        <button id="btn-quit" class="secondary">Esci</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Result View -->
+  <section id="view-result" class="view">
+    <div class="card">
+      <h2>Risultato</h2>
+      <p>Punteggio: <strong><span id="res-score">0</span>%</strong> — Corrette: <strong><span id="res-correct">0</span></strong> su <strong><span id="res-total">0</span></strong></p>
+      <p>Tempo impiegato: <span id="res-time">--:--</span></p>
+      <div id="res-list" class="review"></div>
+      <div class="actions">
+        <button id="btn-again">Ricomincia</button>
+        <button id="btn-home2" class="secondary">Home</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats View -->
+  <section id="view-stats" class="view">
+    <div class="card">
+      <h2>Statistiche</h2>
+      <div id="stats-content"></div>
+      <div class="actions">
+        <button id="btn-clear-stats" class="secondary">Azzera statistiche</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <small>© 2025 Quiz OSS PWA — funziona offline • Tema scuro</small>
+</footer>
+
+<script src="app.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('service-worker.js');
+    });
+  }
+</script>
+</body>
+</html>
