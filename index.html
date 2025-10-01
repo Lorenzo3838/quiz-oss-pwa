@@ -1,130 +1,534 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b0f14">
-  <title>Quiz OSS • 400 ore</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Simulazione Test — 30 domande in 30 minuti</title>
+  <style>
+    :root{
+      --bg:#0b0f16;
+      --card:#121827;
+      --muted:#94a3b8;
+      --text:#e5e7eb;
+      --accent:#60a5fa;
+      --accent-2:#34d399;
+      --danger:#f87171;
+      --warn:#fbbf24;
+      --border:#1f2937;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 16px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: radial-gradient(1200px 600px at 10% -10%, #0f172a, #0b0f16 40%) no-repeat, var(--bg);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Inter, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      color:var(--text);
+      line-height:1.5;
+    }
+    .container{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+    header{
+      display:flex; align-items:center; gap:12px; margin-bottom: 16px;
+    }
+    .badge{
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      border:1px solid var(--border);
+      color: var(--muted);
+    }
+    h1{font-size: clamp(20px, 2.6vw, 28px); margin: 0 0 4px}
+    .muted{color:var(--muted)}
+    .row{display:flex; gap:12px; align-items:center; flex-wrap: wrap}
+    .spacer{flex:1}
+    .pill{
+      border:1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      display:inline-flex; align-items:center; gap:8px;
+      background:#0c1321;
+    }
+    .timer{
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .5px;
+    }
+    .progress{
+      width:100%; height:10px; border-radius:999px; background:#0d1320; overflow:hidden; border:1px solid var(--border);
+      margin: 12px 0 4px;
+    }
+    .progress > div{
+      height:100%; background: linear-gradient(90deg, var(--accent), #a78bfa);
+      width:0%;
+      transition: width .25s ease;
+    }
+    .question{
+      font-size: clamp(18px, 2.2vw, 22px);
+      margin: 16px 0 12px;
+    }
+    .options{
+      display:grid; gap:10px;
+    }
+    .option{
+      display:flex; gap:12px; align-items:flex-start;
+      background:#0c1321;
+      border:1px solid var(--border);
+      border-radius:12px;
+      padding:12px;
+      cursor:pointer;
+      transition: transform .06s ease, border-color .2s ease, background .2s ease;
+      user-select:none;
+    }
+    .option:hover{ transform: translateY(-1px); border-color:#243041 }
+    .option input{ margin-top:3px }
+    .option.correct{ outline:2px solid rgba(52,211,153,.5) }
+    .option.wrong{ outline:2px solid rgba(248,113,113,.5) }
+    .grid{
+      display:grid; grid-template-columns: 1fr; gap:12px;
+    }
+    @media(min-width:800px){
+      .grid{ grid-template-columns: 2fr 1fr; }
+    }
+    .side{
+      background:#0c1321; border:1px solid var(--border); border-radius:12px; padding:12px;
+    }
+    .btn{
+      background: linear-gradient(180deg, #1f3a5b, #12243a);
+      color:white; border:1px solid #1b2a41; border-radius:12px;
+      padding:12px 16px; cursor:pointer; font-weight:600;
+      box-shadow: 0 6px 16px rgba(0,0,0,.35);
+      transition: transform .04s ease, opacity .2s ease, background .2s ease;
+    }
+    .btn:hover{ transform: translateY(-1px) }
+    .btn:disabled{ opacity:.45; cursor:not-allowed }
+    .btn.secondary{
+      background: #121a2b; border-color:#223049; color:#e5e7eb;
+    }
+    .btn.warn{ background: #3b2b05; border-color:#4a3607 }
+    .btn.danger{ background: #3a1010; border-color:#4b1616 }
+    .chips{
+      display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;
+    }
+    .chip{
+      width: 34px; height: 34px; border-radius:8px; display:grid; place-items:center;
+      border:1px solid var(--border); background:#0c1321; font-size: 13px; cursor:pointer;
+    }
+    .chip.marked{ border-color:#3b82f6; box-shadow: inset 0 0 0 1px rgba(59,130,246,.5) }
+    .chip.answered{ background:#0f1b31; border-color:#284061; }
+    .summary{
+      background:#0c1321; border:1px solid var(--border); border-radius:12px; padding:16px; margin-top: 12px;
+    }
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size:12px; background:#0d1320; border:1px solid var(--border); padding:2px 6px; border-radius:6px; color:#cbd5e1;
+    }
+    .footnote{ font-size:12px; color:var(--muted) }
+    .start{
+      text-align:center; padding: 22vh 0 18vh;
+    }
+    .start h2{ font-size: clamp(24px, 4vw, 40px); margin:0 0 10px }
+    .start p{ color:var(--muted); margin:0 0 20px }
+    .logo{
+      width:40px; height:40px; border-radius:10px; display:grid; place-items:center;
+      background: radial-gradient(60% 60% at 30% 20%, #1d4ed8, transparent), #0e1421;
+      border:1px solid var(--border); box-shadow: var(--shadow);
+      font-weight:700; color:#c7d2fe;
+    }
+  </style>
 </head>
 <body>
-<header class="appbar">
-  <h1>Quiz OSS</h1>
-  <nav>
-    <button id="btn-home" aria-label="Home">🏠</button>
-    <button id="btn-import" aria-label="Importa domande">⬆️</button>
-    <button id="btn-export" aria-label="Esporta domande">⬇️</button>
-    <button id="btn-stats" aria-label="Statistiche">📊</button>
-  </nav>
-</header>
-
-<main id="view-container">
-  <!-- Home View -->
-  <section id="view-home" class="view active">
-    <div class="card">
-      <h2>Impostazioni</h2>
-      <div class="row">
-        <label for="select-mode">Modalità</label>
-        <select id="select-mode">
-          <option value="allenamento">Allenamento (spiegazioni immediate)</option>
-          <option value="esame">Esame (riepilogo a fine test)</option>
-        </select>
+  <div class="container">
+    <!-- START SCREEN -->
+    <div id="start" class="card start">
+      <div class="row" style="justify-content:center; gap:10px; margin-bottom:12px">
+        <div class="logo">Q</div>
+        <div class="badge">Modalità simulazione</div>
       </div>
-
-      <div class="row">
-        <label for="select-category">Categoria</label>
-        <select id="select-category">
-          <option value="tutte">Tutte</option>
-        </select>
-      </div>
-
-      <div class="row">
-        <label for="input-num">Numero domande</label>
-        <input id="input-num" type="number" min="5" max="200" value="20">
-      </div>
-
-      <div class="row">
-        <label for="input-mins">Timer (minuti)</label>
-        <input id="input-mins" type="number" min="0" max="240" value="20">
-        <small>0 = senza timer</small>
-      </div>
-
-      <div class="actions">
-        <button id="btn-start">Inizia quiz ▶︎</button>
-        <button id="btn-install" class="secondary hidden">Aggiungi a Home</button>
+      <h2>Simulazione Test OSS</h2>
+      <p>30 domande • 30 minuti • punteggio e revisione errori</p>
+      <button id="startBtn" class="btn" style="font-size:16px">Avvia simulazione</button>
+      <div class="footnote" style="margin-top:14px">
+        Suggerimento: puoi passare rapidamente tra le domande con i tasti <span class="kbd">←</span> <span class="kbd">→</span>.
       </div>
     </div>
 
-    <div class="card">
-      <h2>Come funziona</h2>
-      <ul>
-        <li>Modalità <strong>Allenamento</strong>: vedi subito se è giusto/sbagliato e la spiegazione.</li>
-        <li>Modalità <strong>Esame</strong>: niente feedback durante il test; riepilogo con punteggio e spiegazioni alla fine.</li>
-        <li>Puoi <strong>importare/esportare</strong> il tuo file <code>domande.json</code>.</li>
-        <li>Funziona <strong>offline</strong> dopo il primo caricamento (PWA).</li>
-      </ul>
-    </div>
-  </section>
+    <!-- QUIZ SCREEN -->
+    <div id="app" class="card" style="display:none">
+      <header>
+        <div class="badge">Simulazione</div>
+        <h1 class="spacer">30 domande in 30 minuti</h1>
+        <div class="pill"><strong class="timer" id="timer">30:00</strong> rimanenti</div>
+      </header>
 
-  <!-- Quiz View -->
-  <section id="view-quiz" class="view">
-    <div class="hud">
-      <div>Domanda <span id="hud-index">1</span>/<span id="hud-total">20</span></div>
-      <div>Corretta: <span id="hud-correct">0</span></div>
-      <div id="hud-timer" class="timer">--:--</div>
-    </div>
-    <div class="card">
-      <h2 id="q-text">Testo domanda…</h2>
-      <div id="q-options" class="options"></div>
-      <div id="q-explain" class="explain hidden"></div>
-      <div class="actions">
-        <button id="btn-next" disabled>Avanti ➜</button>
-        <button id="btn-quit" class="secondary">Esci</button>
+      <div class="progress" aria-label="progresso">
+        <div id="progressBar"></div>
+      </div>
+      <div class="row" style="margin-top:4px">
+        <div class="muted">Domanda <span id="qIndex">1</span>/30</div>
+        <div class="spacer"></div>
+        <div class="muted">Risposte: <span id="answeredCount">0</span>/30</div>
+      </div>
+
+      <div class="grid" style="margin-top:10px">
+        <div>
+          <div class="question" id="questionText">…</div>
+          <div class="options" id="options"></div>
+        </div>
+
+        <aside class="side">
+          <div class="row" style="justify-content:space-between">
+            <div class="muted">Navigazione rapida</div>
+            <button id="markBtn" class="btn secondary" title="Segna per revisione">Segna</button>
+          </div>
+          <div id="chips" class="chips" aria-label="mappa domande"></div>
+          <div class="summary">
+            <div class="row">
+              <button id="prevBtn" class="btn secondary">← Precedente</button>
+              <div class="spacer"></div>
+              <button id="nextBtn" class="btn">Prossima →</button>
+            </div>
+            <div class="row" style="margin-top:10px">
+              <button id="finishBtn" class="btn danger" title="Consegnare la simulazione">Termina simulazione</button>
+              <button id="clearBtn" class="btn warn secondary" title="Cancella risposta della domanda attuale">Cancella risposta</button>
+            </div>
+            <div class="footnote" style="margin-top:8px">
+              Domande segnate sono evidenziate in blu. Le risposte salvate sono evidenziate scure.
+            </div>
+          </div>
+        </aside>
       </div>
     </div>
-  </section>
 
-  <!-- Result View -->
-  <section id="view-result" class="view">
-    <div class="card">
-      <h2>Risultato</h2>
-      <p>Punteggio: <strong><span id="res-score">0</span>%</strong> — Corrette: <strong><span id="res-correct">0</span></strong> su <strong><span id="res-total">0</span></strong></p>
-      <p>Tempo impiegato: <span id="res-time">--:--</span></p>
-      <div id="res-list" class="review"></div>
-      <div class="actions">
-        <button id="btn-again">Ricomincia</button>
-        <button id="btn-home2" class="secondary">Home</button>
+    <!-- RESULT SCREEN -->
+    <div id="result" class="card" style="display:none">
+      <header>
+        <div class="badge">Risultati</div>
+        <h1 class="spacer">Esito simulazione</h1>
+      </header>
+      <div class="row" style="gap:16px; flex-wrap:wrap">
+        <div class="pill">Punteggio: <strong id="scorePct">0%</strong></div>
+        <div class="pill">Corrette: <strong id="scoreRight">0</strong>/30</div>
+        <div class="pill">Tempo impiegato: <strong id="timeUsed">—</strong></div>
+      </div>
+      <div class="summary" id="reviewBox" style="margin-top:12px">
+        <h3 style="margin:0 0 8px; font-size:18px">Revisione risposte</h3>
+        <div id="reviewList" style="display:grid; gap:10px"></div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button id="retryBtn" class="btn">Nuova simulazione</button>
+        <div class="spacer"></div>
+        <a class="btn secondary" href="#" id="exportBtn">Esporta risultati (.json)</a>
       </div>
     </div>
-  </section>
+  </div>
 
-  <!-- Stats View -->
-  <section id="view-stats" class="view">
-    <div class="card">
-      <h2>Statistiche</h2>
-      <div id="stats-content"></div>
-      <div class="actions">
-        <button id="btn-clear-stats" class="secondary">Azzera statistiche</button>
-      </div>
-    </div>
-  </section>
-</main>
+  <script>
+    // =======================
+    // CONFIG
+    // =======================
+    const NUM_QUESTIONS = 30;
+    const QUIZ_DURATION_MINUTES = 30; // 30 minuti
+    const QUIZ_MS = QUIZ_DURATION_MINUTES * 60 * 1000;
 
-<footer class="foot">
-  <small>© 2025 Quiz OSS PWA — funziona offline • Tema scuro</small>
-</footer>
+    // =======================
+    // DATABASE DI ESEMPIO
+    // Sostituisci ALL_QUESTIONS con il tuo dataset.
+    // Ogni oggetto: { text: 'Domanda', options: ['A','B','C','D'], answerIndex: 0..3 }
+    // =======================
+    const ALL_QUESTIONS = [
+      { text: "Un OSS deve sempre lavare le mani prima e dopo l’assistenza: quale dei seguenti è il passo corretto?", options: ["Frizionare 5 secondi", "Usare acqua fredda soltanto", "Frizionare per almeno 40-60 secondi", "Evitare il sapone"], answerIndex: 2 },
+      { text: "La posizione di sicurezza per prevenire aspirazione in un paziente incosciente è:", options: ["Supina", "Laterale", "Prona", "Fowler"], answerIndex: 1 },
+      { text: "La temperatura corporea media orale è:", options: ["35.0°C", "36.8–37.0°C", "37.8–38.2°C", "34.5°C"], answerIndex: 1 },
+      { text: "Per prevenire lesioni da pressione è importante:", options: ["Idratazione e cambi posturali", "Limitare l’apporto proteico", "Tenere il paziente immobile", "Usare solo cuscini morbidi"], answerIndex: 0 },
+      { text: "Qual è il valore normale della saturazione di O₂ (SpO₂) in aria ambiente?", options: ["80–85%", "86–90%", "≥ 94%", "70–75%"], answerIndex: 2 },
+      { text: "Il corretto smaltimento di materiale tagliente (aghi) avviene:", options: ["Nel sacco indifferenziato", "In contenitori rigidi a prova di puntura", "Nel lavandino", "Nel contenitore organico"], answerIndex: 1 },
+      { text: "La postura Fowler è:", options: ["Testa in giù", "Schienale sollevato 45–60°", "Laterale sinistra", "Decubito prono"], answerIndex: 1 },
+      { text: "Il consenso informato è di competenza:", options: ["Esclusiva dell’OSS", "Del medico (raccolta) e della struttura", "Del familiare sempre", "Del personale amministrativo"], answerIndex: 1 },
+      { text: "La scala VAS valuta:", options: ["Dolore", "Stato nutrizionale", "Rischio caduta", "Depressione"], answerIndex: 0 },
+      { text: "La febbre è definita solitamente per valori:", options: ["≥ 37.5°C ascellare", "≥ 36.0°C orale", "≤ 35.0°C rettale", "≥ 39.0°C ascellare"], answerIndex: 0 },
+      // Aggiungi molte altre domande del tuo dataset…
+    ];
 
-<script src="app.js"></script>
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('service-worker.js');
+    // In caso il dataset abbia meno di 30 domande, generiamo placeholder
+    function fillPlaceholders(arr, min) {
+      const out = arr.slice();
+      let i = 1;
+      while (out.length < min) {
+        out.push({
+          text: `Domanda di esempio ${out.length + 1}: segnaposto`,
+          options: ["Opzione A", "Opzione B", "Opzione C", "Opzione D"],
+          answerIndex: 0
+        });
+        i++;
+      }
+      return out;
+    }
+
+    // =======================
+    // UTILI
+    // =======================
+    const $ = (sel) => document.querySelector(sel);
+    function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+    function clamp(n,min,max){ return Math.max(min, Math.min(max,n)); }
+    function formatTime(ms){
+      const t = Math.max(0, Math.floor(ms/1000));
+      const m = Math.floor(t/60).toString().padStart(2,'0');
+      const s = (t%60).toString().padStart(2,'0');
+      return `${m}:${s}`;
+    }
+
+    // =======================
+    // STATO
+    // =======================
+    let bank = fillPlaceholders(ALL_QUESTIONS, NUM_QUESTIONS);
+    let quiz = [];
+    let answers = []; // index scelto o null
+    let marked = new Set(); // domande segnate
+    let current = 0;
+    let startTime = 0;
+    let timerId = null;
+
+    // =======================
+    // INIZIALIZZA
+    // =======================
+    function startQuiz(){
+      // Estrai 30 domande casuali
+      quiz = shuffle(bank.slice()).slice(0, NUM_QUESTIONS);
+      answers = Array(NUM_QUESTIONS).fill(null);
+      marked = new Set();
+      current = 0;
+      startTime = Date.now();
+      updateTimer(); // mostra subito
+      timerId = setInterval(updateTimer, 500);
+
+      // UI
+      $('#start').style.display = 'none';
+      $('#app').style.display = '';
+      $('#result').style.display = 'none';
+
+      renderQuestion();
+      renderChips();
+      updateMeta();
+    }
+
+    function endQuiz(auto=false){
+      clearInterval(timerId);
+      const elapsed = Date.now() - startTime;
+      const review = buildReview();
+      const right = review.filter(x => x.correct).length;
+      const pct = Math.round((right / NUM_QUESTIONS) * 100);
+
+      $('#scorePct').textContent = `${pct}%`;
+      $('#scoreRight').textContent = right.toString();
+      $('#timeUsed').textContent = formatTime(elapsed);
+      renderReview(review);
+
+      $('#app').style.display = 'none';
+      $('#result').style.display = '';
+      if(auto){
+        // visivo: se è scaduto il tempo, evidenzia
+        $('#scorePct').parentElement.style.outline = '2px solid rgba(251,191,36,.5)';
+      }
+      // abilita export
+      $('#exportBtn').onclick = () => {
+        const payload = {
+          timestamp: new Date().toISOString(),
+          durationMin: QUIZ_DURATION_MINUTES,
+          numQuestions: NUM_QUESTIONS,
+          scoreRight: right,
+          scorePct: pct,
+          answers: answers,
+          questions: quiz
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], {type: 'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `risultati_simulazione_${pct}pct_${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      };
+    }
+
+    function buildReview(){
+      return quiz.map((q, idx) => {
+        const user = answers[idx];
+        const correct = user === q.answerIndex;
+        return { idx, q, user, correct };
+      });
+    }
+
+    // =======================
+    // RENDER
+    // =======================
+    function renderQuestion(){
+      const q = quiz[current];
+      $('#qIndex').textContent = (current+1).toString();
+
+      $('#questionText').textContent = q.text;
+      const wrap = $('#options');
+      wrap.innerHTML = '';
+      q.options.forEach((opt, i) => {
+        const id = `opt-${current}-${i}`;
+        const label = document.createElement('label');
+        label.className = 'option';
+        label.htmlFor = id;
+
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = `q-${current}`;
+        input.id = id;
+        input.checked = (answers[current] === i);
+        input.addEventListener('change', () => {
+          answers[current] = i;
+          renderChips();
+          updateMeta();
+          // evidenzia scelta valida
+          document.querySelectorAll('.option').forEach(el => el.classList.remove('correct','wrong'));
+        });
+
+        const txt = document.createElement('div');
+        txt.textContent = opt;
+
+        label.appendChild(input);
+        label.appendChild(txt);
+        wrap.appendChild(label);
+      });
+
+      // bottone Segna
+      const mBtn = $('#markBtn');
+      mBtn.textContent = marked.has(current) ? 'Togli segno' : 'Segna';
+    }
+
+    function renderChips(){
+      const holder = $('#chips');
+      holder.innerHTML = '';
+      for(let i=0;i<NUM_QUESTIONS;i++){
+        const b = document.createElement('button');
+        b.className = 'chip';
+        if(marked.has(i)) b.classList.add('marked');
+        if(answers[i] !== null) b.classList.add('answered');
+        b.textContent = (i+1);
+        b.title = marked.has(i) ? 'Segnata per revisione' : 'Vai alla domanda';
+        b.onclick = () => {
+          current = i;
+          renderQuestion();
+          updateMeta();
+        };
+        holder.appendChild(b);
+      }
+    }
+
+    function updateMeta(){
+      const answered = answers.filter(x => x !== null).length;
+      $('#answeredCount').textContent = answered.toString();
+      const pct = Math.round((answered/NUM_QUESTIONS)*100);
+      $('#progressBar').style.width = `${pct}%`;
+
+      // pulsanti
+      $('#prevBtn').disabled = current === 0;
+      $('#nextBtn').disabled = current === NUM_QUESTIONS - 1;
+
+      // evidenzia opzioni corrette/errate? (no, solo in revisione finale)
+    }
+
+    function renderReview(items){
+      const box = $('#reviewList');
+      box.innerHTML = '';
+      items.forEach(({idx, q, user, correct}) => {
+        const row = document.createElement('div');
+        row.className = 'card';
+        row.style.padding = '12px';
+        row.style.background = '#0c1321';
+        row.style.border = '1px solid var(--border)';
+
+        const title = document.createElement('div');
+        title.innerHTML = `<strong>#${idx+1}</strong> — ${q.text}`;
+        title.style.marginBottom = '6px';
+        row.appendChild(title);
+
+        q.options.forEach((opt, i) => {
+          const optEl = document.createElement('div');
+          optEl.className = 'option';
+          optEl.style.cursor='default';
+          optEl.style.padding='8px 10px';
+          if(i === q.answerIndex) optEl.classList.add('correct');
+          if(user === i && i !== q.answerIndex) optEl.classList.add('wrong');
+          const bullet = i === q.answerIndex ? '✓' : (user === i ? '✗' : '•');
+          optEl.innerHTML = `<div style="opacity:.7; width:18px">${bullet}</div><div>${opt}</div>`;
+          row.appendChild(optEl);
+        });
+
+        box.appendChild(row);
+      });
+    }
+
+    // =======================
+    // TIMER
+    // =======================
+    function updateTimer(){
+      const elapsed = Date.now() - startTime;
+      const remaining = QUIZ_MS - elapsed;
+      $('#timer').textContent = formatTime(remaining);
+      if(remaining <= 0){
+        endQuiz(true); // auto consegna
+      }
+    }
+
+    // =======================
+    // EVENTI UI
+    // =======================
+    $('#startBtn').addEventListener('click', startQuiz);
+    $('#prevBtn').addEventListener('click', () => {
+      current = clamp(current - 1, 0, NUM_QUESTIONS-1);
+      renderQuestion(); updateMeta();
     });
-  }
-</script>
+    $('#nextBtn').addEventListener('click', () => {
+      current = clamp(current + 1, 0, NUM_QUESTIONS-1);
+      renderQuestion(); updateMeta();
+    });
+    $('#markBtn').addEventListener('click', () => {
+      if(marked.has(current)) marked.delete(current); else marked.add(current);
+      renderChips();
+      renderQuestion();
+    });
+    $('#clearBtn').addEventListener('click', () => {
+      answers[current] = null;
+      renderQuestion(); renderChips(); updateMeta();
+    });
+    $('#finishBtn').addEventListener('click', () => {
+      const notAnswered = answers.reduce((acc,v,i)=> (v===null? acc.concat(i):acc), []);
+      if(notAnswered.length>0){
+        if(!confirm(`Ci sono ${notAnswered.length} domande senza risposta. Vuoi consegnare comunque?`)) return;
+      }
+      endQuiz(false);
+    });
+    $('#retryBtn').addEventListener('click', () => {
+      // reset
+      bank = fillPlaceholders(ALL_QUESTIONS, NUM_QUESTIONS);
+      startQuiz();
+    });
+
+    // Scorciatoie tastiera
+    window.addEventListener('keydown', (e) => {
+      if($('#app').style.display === 'none') return;
+      if(e.key === 'ArrowLeft'){ e.preventDefault(); $('#prevBtn').click(); }
+      if(e.key === 'ArrowRight'){ e.preventDefault(); $('#nextBtn').click(); }
+    });
+  </script>
 </body>
 </html>
+
+
